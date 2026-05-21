@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnLoop - Dashboard</title>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <style>
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.75rem;
+            color: var(--text-main);
+        }
+
+        .dashboard-header p {
+            color: var(--text-muted);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-info h4 {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Bottom Section Grid */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 992px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            bottom: -20px;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .activity-item:last-child::before {
+            display: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--surface);
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            z-index: 1;
+        }
+
+        .activity-content {
+            flex: 1;
+            padding-top: 0.25rem;
+        }
+
+        .activity-content p {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="ph ph-infinity logo-text"></i>
+                <span class="logo-text">LearnLoop</span>
+            </div>
+            <nav class="nav-links">
+                <a href="dashboard.html" class="nav-item active">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="ph ph-user"></i> Profile
+                </a>
+                <a href="skills.html" class="nav-item">
+                    <i class="ph ph-compass"></i> Explore Skills
+                </a>
+                <a href="requests.html" class="nav-item">
+                    <i class="ph ph-paper-plane-tilt"></i> Requests
+                </a>
+                <a href="index.html" class="nav-item" style="margin-top: auto; color: var(--danger);">
+                    <i class="ph ph-sign-out"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="ph ph-list"></i>
+                </button>
+                <div class="topbar-search" style="visibility: hidden;"></div>
+                <div class="topbar-right">
+                    <button class="btn-outline" style="border:none; padding:0.5rem;"><i class="ph ph-bell" style="font-size: 1.25rem;"></i><span style="position:absolute; top:15px; right:75px; width:8px; height:8px; background:var(--danger); border-radius:50%;"></span></button>
+                    <div class="user-profile-sm" onclick="window.location.href='profile.html'">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Carter&background=4F46E5&color=fff" alt="User Avatar" class="avatar-sm">
+                        <span class="user-name-sm">Alex Carter</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content page-transition">
+                <div class="dashboard-header">
+                    <h1>Welcome back, Alex! 👋</h1>
+                    <p>Here's what's happening with your learning journey today.</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon" style="background: rgba(79, 70, 229, 0.1); color: var(--primary);">
+                            <i class="ph ph-brain"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Skills Known</h4>
+                            <div class="value">4</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <div class="stat-icon" style="background: rgba(236, 72, 153, 0.1); color: var(--accent);">
+                            <i class="ph ph-book-open"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Learning</h4>
+                            <div class="value">3</div>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                            <i class="ph ph-users-three"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Sessions Done</h4>
+                            <div class="value">12</div>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                            <i class="ph ph-hourglass-high"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Pending Requests</h4>
+                            <div class="value">2</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="chart-title">
+                            Learning Progress (Hours)
+                            <select class="form-control" style="width: auto; padding: 0.25rem 2rem 0.25rem 0.75rem; font-size: 0.85rem; height: auto;">
+                                <option>This Week</option>
+                                <option>Last Week</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="chart-title">Skill Popularity</div>
+                        <div class="chart-container">
+                            <canvas id="popularityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Section -->
+                <div class="bottom-grid">
+                    <!-- Activity Feed -->
+                    <div class="card">
+                        <div class="chart-title">Recent Activity</div>
+                        <div class="activity-feed">
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="ph ph-check-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p><strong>Sarah J.</strong> accepted your request for UI/UX Design.</p>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="border-color: var(--accent); color: var(--accent);">
+                                    <i class="ph ph-video-camera"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p>Completed a 1-hour Python session with <strong>Mike T.</strong></p>
+                                    <div class="activity-time">Yesterday at 4:30 PM</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="border-color: var(--success); color: var(--success);">
+                                    <i class="ph ph-star"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p>You added <strong>Data Science</strong> to your interested skills.</p>
+                                    <div class="activity-time">2 days ago</div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Recommended Skills -->
+                    <div class="card">
+                        <div class="chart-title">Recommended to Learn</div>
+                        <div class="status-list">
+                            <div class="req-card" style="border-left-color: var(--primary);">
+                                <div class="req-header" style="margin-bottom: 0;">
+                                    <div class="req-title">Spring Boot</div>
+                                    <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="window.location.href='skills.html'">Explore</button>
+                                </div>
+                                <div class="req-details" style="margin-top: 0.5rem;">Based on your Java skill</div>
+                            </div>
+
+                            <div class="req-card" style="border-left-color: var(--secondary);">
+                                <div class="req-header" style="margin-bottom: 0;">
+                                    <div class="req-title">Figma Auto-Layout</div>
+                                    <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="window.location.href='skills.html'">Explore</button>
+                                </div>
+                                <div class="req-details" style="margin-top: 0.5rem;">Trending in UI/UX</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>

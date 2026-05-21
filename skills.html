@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnLoop - Explore Skills</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <style>
+        .skills-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-bar input {
+            padding-left: 2.5rem;
+            border-radius: 999px;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .skill-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(139,92,246,0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .skill-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .skill-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .teachers {
+            display: flex;
+            align-items: center;
+        }
+
+        .teacher-avatars {
+            display: flex;
+            margin-right: 0.5rem;
+        }
+
+        .teacher-avatars img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid white;
+            margin-left: -8px;
+        }
+        
+        .teacher-avatars img:first-child {
+            margin-left: 0;
+        }
+
+        .popularity {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="ph ph-infinity logo-text"></i>
+                <span class="logo-text">LearnLoop</span>
+            </div>
+            <nav class="nav-links">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="ph ph-user"></i> Profile
+                </a>
+                <a href="skills.html" class="nav-item active">
+                    <i class="ph ph-compass"></i> Explore Skills
+                </a>
+                <a href="requests.html" class="nav-item">
+                    <i class="ph ph-paper-plane-tilt"></i> Requests
+                </a>
+                <a href="index.html" class="nav-item" style="margin-top: auto; color: var(--danger);">
+                    <i class="ph ph-sign-out"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="ph ph-list"></i>
+                </button>
+                <div class="topbar-search" style="visibility: hidden;"></div>
+                <div class="topbar-right">
+                    <button class="btn-outline" style="border:none; padding:0.5rem;"><i class="ph ph-bell" style="font-size: 1.25rem;"></i></button>
+                    <div class="user-profile-sm">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Carter&background=4F46E5&color=fff" alt="User Avatar" class="avatar-sm">
+                        <span class="user-name-sm">Alex Carter</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content page-transition">
+                <div class="skills-header">
+                    <div>
+                        <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">Explore Skills</h1>
+                        <p style="color: var(--text-muted);">Find learning partners and acquire new skills.</p>
+                    </div>
+                    <div class="search-bar">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" class="form-control" placeholder="Search for skills (e.g., UI/UX, Python)">
+                    </div>
+                </div>
+
+                <div class="category-filters">
+                    <button class="filter-btn active">All</button>
+                    <button class="filter-btn">Programming</button>
+                    <button class="filter-btn">Design</button>
+                    <button class="filter-btn">Marketing</button>
+                    <button class="filter-btn">AI / ML</button>
+                    <button class="filter-btn">Communication</button>
+                </div>
+
+                <div class="skills-grid">
+                    <!-- Skill Card 1 -->
+                    <div class="card skill-card">
+                        <div class="skill-icon"><i class="ph ph-code"></i></div>
+                        <h3 class="skill-title">Web Development</h3>
+                        <p class="skill-desc">Learn modern web development using HTML, CSS, JavaScript and React.</p>
+                        <button class="btn btn-outline" style="margin-bottom: 1rem; width: 100%;" onclick="window.location.href='requests.html'">Request Session</button>
+                        <div class="skill-meta">
+                            <div class="teachers">
+                                <div class="teacher-avatars">
+                                    <img src="https://ui-avatars.com/api/?name=J&background=random" alt="T1">
+                                    <img src="https://ui-avatars.com/api/?name=S&background=random" alt="T2">
+                                    <img src="https://ui-avatars.com/api/?name=K&background=random" alt="T3">
+                                </div>
+                                <span>+12 teaching</span>
+                            </div>
+                            <div class="popularity"><i class="ph ph-trend-up"></i> 92%</div>
+                        </div>
+                    </div>
+
+                    <!-- Skill Card 2 -->
+                    <div class="card skill-card">
+                        <div class="skill-icon" style="color: var(--accent); background: rgba(236,72,153,0.1);"><i class="ph ph-bezier-curve"></i></div>
+                        <h3 class="skill-title">UI/UX Design</h3>
+                        <p class="skill-desc">Master Figma, user research, wireframing, and modern UI principles.</p>
+                        <button class="btn btn-outline" style="margin-bottom: 1rem; width: 100%;" onclick="window.location.href='requests.html'">Request Session</button>
+                        <div class="skill-meta">
+                            <div class="teachers">
+                                <div class="teacher-avatars">
+                                    <img src="https://ui-avatars.com/api/?name=A&background=random" alt="T1">
+                                    <img src="https://ui-avatars.com/api/?name=M&background=random" alt="T2">
+                                </div>
+                                <span>+5 teaching</span>
+                            </div>
+                            <div class="popularity"><i class="ph ph-trend-up"></i> 88%</div>
+                        </div>
+                    </div>
+
+                    <!-- Skill Card 3 -->
+                    <div class="card skill-card">
+                        <div class="skill-icon" style="color: var(--warning); background: rgba(245,158,11,0.1);"><i class="ph ph-brain"></i></div>
+                        <h3 class="skill-title">Machine Learning</h3>
+                        <p class="skill-desc">Deep dive into data models, neural networks, and TensorFlow basics.</p>
+                        <button class="btn btn-outline" style="margin-bottom: 1rem; width: 100%;" onclick="window.location.href='requests.html'">Request Session</button>
+                        <div class="skill-meta">
+                            <div class="teachers">
+                                <div class="teacher-avatars">
+                                    <img src="https://ui-avatars.com/api/?name=R&background=random" alt="T1">
+                                    <img src="https://ui-avatars.com/api/?name=T&background=random" alt="T2">
+                                </div>
+                                <span>+8 teaching</span>
+                            </div>
+                            <div class="popularity"><i class="ph ph-trend-up"></i> 78%</div>
+                        </div>
+                    </div>
+
+                    <!-- Skill Card 4 -->
+                    <div class="card skill-card">
+                        <div class="skill-icon" style="color: var(--success); background: rgba(16,185,129,0.1);"><i class="ph ph-megaphone"></i></div>
+                        <h3 class="skill-title">Digital Marketing</h3>
+                        <p class="skill-desc">SEO, social media strategies, content creation, and Google Analytics.</p>
+                        <button class="btn btn-outline" style="margin-bottom: 1rem; width: 100%;" onclick="window.location.href='requests.html'">Request Session</button>
+                        <div class="skill-meta">
+                            <div class="teachers">
+                                <div class="teacher-avatars">
+                                    <img src="https://ui-avatars.com/api/?name=P&background=random" alt="T1">
+                                </div>
+                                <span>+3 teaching</span>
+                            </div>
+                            <div class="popularity"><i class="ph ph-trend-up"></i> 65%</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnLoop - Requests</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <style>
+        .request-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .request-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Styles */
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: calc(100% - 1rem) center;
+            padding-right: 2.5rem;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            accent-color: var(--primary);
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        /* Status Cards */
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .req-card {
+            border-left: 4px solid;
+            padding: 1.25rem;
+            background: var(--surface);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            box-shadow: var(--shadow-sm);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .req-card.pending {
+            border-left-color: var(--warning);
+        }
+
+        .req-card.accepted {
+            border-left-color: var(--success);
+        }
+
+        .req-card.rejected {
+            border-left-color: var(--danger);
+        }
+
+        .req-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .req-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .req-partner {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .req-partner img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+
+        .req-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .req-details i {
+            margin-right: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="ph ph-infinity logo-text"></i>
+                <span class="logo-text">LearnLoop</span>
+            </div>
+            <nav class="nav-links">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="ph ph-user"></i> Profile
+                </a>
+                <a href="skills.html" class="nav-item">
+                    <i class="ph ph-compass"></i> Explore Skills
+                </a>
+                <a href="requests.html" class="nav-item active">
+                    <i class="ph ph-paper-plane-tilt"></i> Requests
+                </a>
+                <a href="index.html" class="nav-item" style="margin-top: auto; color: var(--danger);">
+                    <i class="ph ph-sign-out"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="ph ph-list"></i>
+                </button>
+                <div class="topbar-search" style="visibility: hidden;"></div>
+                <div class="topbar-right">
+                    <button class="btn-outline" style="border:none; padding:0.5rem;"><i class="ph ph-bell" style="font-size: 1.25rem;"></i></button>
+                    <div class="user-profile-sm">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Carter&background=4F46E5&color=fff" alt="User Avatar" class="avatar-sm">
+                        <span class="user-name-sm">Alex Carter</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content page-transition">
+                <h1 style="font-size: 1.75rem; margin-bottom: 2rem;">Learning Requests</h1>
+
+                <div class="request-layout">
+                    <!-- New Request Form -->
+                    <div class="card">
+                        <h2 style="font-size: 1.25rem; margin-bottom: 1.5rem;">New Request</h2>
+                        <form onsubmit="event.preventDefault(); alert('Request sent successfully!');">
+                            <div class="form-group">
+                                <label class="form-label">Select Skill</label>
+                                <select class="form-control" required>
+                                    <option value="" disabled selected>Choose a skill...</option>
+                                    <option value="uiux">UI/UX Design</option>
+                                    <option value="python">Python Programming</option>
+                                    <option value="ml">Machine Learning</option>
+                                    <option value="marketing">Digital Marketing</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Select Partner</label>
+                                <select class="form-control" required>
+                                    <option value="" disabled selected>Choose a partner...</option>
+                                    <option value="sarah">Sarah J. (Top Rated)</option>
+                                    <option value="mike">Mike T.</option>
+                                    <option value="david">David L.</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Learning Mode</label>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="mode" value="online" checked> Online
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="mode" value="offline"> Offline (Campus)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Available Timings</label>
+                                <input type="text" class="form-control" placeholder="e.g. Weekends, 4 PM - 6 PM" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Additional Message</label>
+                                <textarea class="form-control" rows="4" placeholder="Hi, I would love to learn..." style="resize: vertical;"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Send Request <i class="ph ph-paper-plane-right"></i></button>
+                        </form>
+                    </div>
+
+                    <!-- Request Status -->
+                    <div>
+                        <h2 style="font-size: 1.25rem; margin-bottom: 1.5rem;">My Requests</h2>
+                        
+                        <div class="status-list">
+                            <!-- Pending Request -->
+                            <div class="req-card pending">
+                                <div class="req-header">
+                                    <div class="req-title">Machine Learning</div>
+                                    <span class="badge badge-warning">Pending</span>
+                                </div>
+                                <div class="req-partner">
+                                    <img src="https://ui-avatars.com/api/?name=David+L&background=random" alt="Partner">
+                                    <span>To: David L.</span>
+                                </div>
+                                <div class="req-details">
+                                    <span><i class="ph ph-video-camera"></i> Online</span>
+                                    <span><i class="ph ph-clock"></i> Weekends</span>
+                                </div>
+                            </div>
+
+                            <!-- Accepted Request -->
+                            <div class="req-card accepted">
+                                <div class="req-header">
+                                    <div class="req-title">UI/UX Design</div>
+                                    <span class="badge badge-success">Accepted</span>
+                                </div>
+                                <div class="req-partner">
+                                    <img src="https://ui-avatars.com/api/?name=Sarah+J&background=random" alt="Partner">
+                                    <span>To: Sarah J.</span>
+                                </div>
+                                <div class="req-details">
+                                    <span><i class="ph ph-map-pin"></i> Offline (Library)</span>
+                                    <span><i class="ph ph-clock"></i> Wed, 5 PM</span>
+                                </div>
+                            </div>
+
+                            <!-- Rejected Request -->
+                            <div class="req-card rejected">
+                                <div class="req-header">
+                                    <div class="req-title">Advanced Java</div>
+                                    <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">Rejected</span>
+                                </div>
+                                <div class="req-partner">
+                                    <img src="https://ui-avatars.com/api/?name=Mike+T&background=random" alt="Partner">
+                                    <span>To: Mike T.</span>
+                                </div>
+                                <div class="req-details">
+                                    <span style="color: var(--danger);"><i class="ph ph-info"></i> Partner is currently busy.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
